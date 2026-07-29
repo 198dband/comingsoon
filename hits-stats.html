@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1980D — Traffic Source Stats (internal)</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{ --ink:#0E0D0B; --cream:#F4EFE6; --red:#FF3D2E; --muted:#8B8474; --line:#2a2722; }
+  *{box-sizing:border-box}
+  body{ margin:0; background:var(--ink); color:var(--cream); font-family:"JetBrains Mono", ui-monospace, monospace; padding:32px 20px 80px; }
+  .wrap{ max-width:900px; margin:0 auto }
+  h1{ font-size:22px; margin:0 0 4px }
+  .sub{ color:var(--muted); font-size:13px; margin:0 0 28px }
+  .stat-row{ display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap }
+  .stat{ border:1px solid var(--line); border-radius:8px; padding:14px 18px; min-width:130px }
+  .stat b{ display:block; font-size:26px; color:var(--red) }
+  .stat span{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em }
+  h2{ font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--red); border-bottom:1px solid var(--line); padding-bottom:8px; margin:36px 0 12px }
+  table{ width:100%; border-collapse:collapse }
+  th, td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px }
+  th{ color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.06em }
+  td.num{ text-align:right; font-weight:700 }
+  .loading, .empty{ color:var(--muted); padding:20px 0 }
+  .bar-wrap{ display:flex; align-items:center; gap:10px; margin:10px 0 }
+  .bar-label{ width:90px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); flex-shrink:0 }
+  .bar-track{ flex:1; height:10px; background:#1e1b14; border-radius:6px; overflow:hidden }
+  .bar-fill{ height:100%; background:var(--red); border-radius:6px }
+  .bar-count{ width:36px; text-align:right; font-weight:700; flex-shrink:0 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Traffic Source Stats <span style="color:var(--muted); font-weight:400">(internal — not linked from the site)</span></h1>
+  <p class="sub">Hits recorded by qr.html, show.html, and sticker.html before they redirect to the homepage — use this to see which physical/print source is actually driving visits.</p>
+
+  <div class="stat-row" id="summary"><div class="loading">Loading&hellip;</div></div>
+
+  <h2>By source</h2>
+  <div id="bars"><div class="loading">Loading&hellip;</div></div>
+
+  <h2>By day</h2>
+  <table id="dayTable" style="display:none">
+    <thead><tr><th>Date</th><th class="num">QR</th><th class="num">Show</th><th class="num">Sticker</th><th class="num">Total</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="empty" id="dayEmpty" style="display:none">No hits recorded yet.</div>
+
+  <h2>Recent hits</h2>
+  <table id="recentTable" style="display:none">
+    <thead><tr><th>When</th><th>Source</th><th>Referrer</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="empty" id="recentEmpty" style="display:none">No hits recorded yet.</div>
+</div>
+
+<script>
+(function(){
+  var FB = 'https://d-1a745-default-rtdb.firebaseio.com';
+  var SOURCES = ['qr', 'show', 'sticker'];
+
+  Promise.all(SOURCES.map(function(s){
+    return fetch(FB + '/hits/' + s + '.json').then(function(r){ return r.json(); }).then(function(d){
+      var data = (d && typeof d === 'object' && !d.error) ? d : {};
+      return { source: s, data: data };
+    });
+  })).then(function(results){
+    var counts = {};
+    var all = [];
+    results.forEach(function(r){
+      var entries = Object.values(r.data).filter(function(e){ return e && typeof e === 'object'; });
+      counts[r.source] = entries.length;
+      entries.forEach(function(e){ all.push(Object.assign({ source: r.source }, e)); });
+    });
+
+    var total = all.length;
+    document.getElementById('summary').innerHTML =
+      '<div class="stat"><b>' + total + '</b><span>Total hits</span></div>' +
+      SOURCES.map(function(s){ return '<div class="stat"><b>' + (counts[s] || 0) + '</b><span>' + s + '</span></div>'; }).join('');
+
+    var max = Math.max(1, counts.qr || 0, counts.show || 0, counts.sticker || 0);
+    document.getElementById('bars').innerHTML = SOURCES.map(function(s){
+      var c = counts[s] || 0;
+      var pct = Math.round((c / max) * 100);
+      return '<div class="bar-wrap"><span class="bar-label">' + s + '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><span class="bar-count">' + c + '</span></div>';
+    }).join('');
+
+    var byDay = {};
+    all.forEach(function(e){
+      var d = e.t ? new Date(e.t) : null;
+      var key = d ? d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) : 'Unknown date';
+      if(!byDay[key]) byDay[key] = { key: key, sortT: d ? d.setHours(0,0,0,0) : 0, qr:0, show:0, sticker:0 };
+      if(byDay[key][e.source] !== undefined) byDay[key][e.source]++;
+    });
+    var dayRows = Object.values(byDay).sort(function(a,b){ return b.sortT - a.sortT; });
+    if(!dayRows.length){
+      document.getElementById('dayEmpty').style.display = 'block';
+    } else {
+      document.getElementById('dayTable').style.display = 'table';
+      document.getElementById('dayTable').querySelector('tbody').innerHTML = dayRows.map(function(r){
+        var total = r.qr + r.show + r.sticker;
+        return '<tr><td>' + escapeHtml(r.key) + '</td><td class="num">' + r.qr + '</td><td class="num">' + r.show + '</td><td class="num">' + r.sticker + '</td><td class="num">' + total + '</td></tr>';
+      }).join('');
+    }
+
+    all.sort(function(a, b){ return (b.t || 0) - (a.t || 0); });
+    if(!all.length){
+      document.getElementById('recentEmpty').style.display = 'block';
+    } else {
+      document.getElementById('recentTable').style.display = 'table';
+      document.getElementById('recentTable').querySelector('tbody').innerHTML = all.slice(0, 50).map(function(e){
+        var when = e.t ? new Date(e.t).toLocaleString() : '—';
+        return '<tr><td>' + escapeHtml(when) + '</td><td>' + escapeHtml(e.source) + '</td><td style="color:var(--muted)">' + escapeHtml(e.ref || 'direct') + '</td></tr>';
+      }).join('');
+    }
+  }).catch(function(e){
+    document.getElementById('summary').innerHTML = '<div class="empty">Couldn\'t load hits — ' + e.message + '</div>';
+    document.getElementById('bars').innerHTML = '';
+  });
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+})();
+</script>
+</body>
+</html>
