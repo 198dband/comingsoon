@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1980D — Voting Wall Report</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root {
+    --ink: #0E0D0B;
+    --surface: #17150F;
+    --surface-2: #1e1b14;
+    --line: #322d22;
+    --cream: #F4EFE6;
+    --muted: #9c9384;
+    --red: #FF3D2E;
+    --green: #7CD98A;
+    --gold: #F2C94C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 760px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; }
+  .cols > .col + .col { border-left: 1.5px solid var(--line); }
+  @media (max-width: 560px) {
+    .cols { grid-template-columns: 1fr; }
+    .cols > .col + .col { border-left: none; border-top: 1.5px solid var(--line); }
+  }
+  .head {
+    padding: 26px 26px 22px;
+    border-bottom: 1.5px solid var(--line);
+    background:
+      radial-gradient(500px 140px at 15% -20%, color-mix(in srgb, var(--red) 16%, transparent), transparent 70%),
+      var(--surface-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px color-mix(in srgb, var(--red) 70%, transparent); }
+  .title { font-size: 26px; font-weight: 800; line-height: 1.05; margin: 0 0 4px; letter-spacing: .01em; }
+  .title span { color: var(--red); }
+  .subtitle { font-size: 12.5px; color: var(--muted); }
+  .sync-btn {
+    background: transparent; color: var(--cream); border: 1.5px solid var(--line); border-radius: 8px;
+    padding: 9px 16px; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .sync-btn:hover { border-color: var(--red); color: var(--red); }
+  .sync-btn:disabled { opacity: .5; cursor: default; }
+  .headline-stat { display: flex; align-items: baseline; gap: 14px; padding: 22px 26px; border-bottom: 1.5px solid var(--line); }
+  .headline-stat .num { font-size: 40px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; line-height: 1; }
+  .headline-stat .label { font-size: 12.5px; color: var(--muted); line-height: 1.4; max-width: 42ch; }
+  .section-label { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 16px 26px 6px; }
+  .list { padding: 4px 12px 8px; }
+  .row {
+    display: grid; grid-template-columns: 22px 1fr auto auto; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 8px;
+  }
+  .row.top { background: color-mix(in srgb, var(--gold) 10%, transparent); }
+  .rank { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row.top .rank { color: var(--gold); font-weight: 700; }
+  .song-name { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .artist { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+  .votes { font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; white-space: nowrap; }
+  .votes .start { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .votes .arrow { color: var(--muted); font-weight: 400; margin: 0 2px; }
+  .votes .now { font-size: 15px; }
+  .delta {
+    font-size: 10.5px; font-variant-numeric: tabular-nums; font-weight: 700; padding: 2px 7px;
+    border-radius: 20px; text-align: center; min-width: 30px;
+  }
+  .delta.pos { color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); }
+  .delta.flat { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+  .delta.new { color: var(--red); background: color-mix(in srgb, var(--red) 16%, transparent); }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 20px;
+    border-top: 1.5px solid var(--line); font-size: 10.5px; color: var(--muted); letter-spacing: .03em;
+  }
+  .foot b { color: var(--cream); }
+  .loading, .empty { padding: 20px 26px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="head">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Voting Wall Report</div>
+      <h1 class="title">1980<span>D</span></h1>
+      <div class="subtitle">Fan song requests &amp; votes — live from Firebase</div>
+    </div>
+    <button class="sync-btn" id="syncBtn">Sync now</button>
+  </div>
+
+  <div id="body">
+    <div class="loading">Loading…</div>
+  </div>
+
+  <div class="foot">
+    <span>1980d.com — vote on the wall</span>
+    <b id="updated"></b>
+  </div>
+</div>
+
+<script>
+(function(){
+  var FB = 'https://d-1a745-default-rtdb.firebaseio.com';
+  var bodyEl = document.getElementById('body');
+  var updatedEl = document.getElementById('updated');
+  var syncBtn = document.getElementById('syncBtn');
+
+  function sync(){
+    syncBtn.disabled = true;
+    syncBtn.textContent = 'Syncing…';
+    Promise.all([
+      fetch(FB + '/wall.json').then(function(r){ return r.json(); }),
+      fetch(FB + '/wallBaseline.json').then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(results){
+      var wall = (results[0] && typeof results[0] === 'object' && !results[0].error) ? results[0] : {};
+      var baseline = (results[1] && typeof results[1] === 'object' && !results[1].error && results[1].bySong) ? results[1] : null;
+      render(wall, baseline);
+      updatedEl.textContent = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+    }).catch(function(e){
+      bodyEl.innerHTML = '<div class="empty">Couldn\'t load the wall — ' + escapeHtml(e.message) + '. Try Sync again.</div>';
+    }).finally(function(){
+      syncBtn.disabled = false;
+      syncBtn.textContent = 'Sync now';
+    });
+  }
+
+  function render(wall, baseline){
+    var bySong = baseline ? baseline.bySong : {};
+
+    var songs = Object.keys(wall).map(function(id){
+      var s = wall[id] || {};
+      return { id: id, song: s.song, artist: s.artist, votes: s.votes || 0, visible: s.visible !== false, added: !!s.added };
+    }).filter(function(s){ return s.song && s.visible && !s.added; }); // "added" songs are already in the setlist, not part of voting
+
+    var pending = Object.keys(wall).map(function(id){
+      var s = wall[id] || {};
+      return { id: id, song: s.song, artist: s.artist, visible: s.visible !== false };
+    }).filter(function(s){ return s.song && !s.visible; });
+
+    songs.sort(function(a, b){ return b.votes - a.votes; });
+
+    var totalNow = songs.reduce(function(sum, s){ return sum + s.votes; }, 0);
+    var totalStart = songs.reduce(function(sum, s){
+      var known = typeof bySong[s.id] === 'number';
+      return sum + (known ? bySong[s.id] : s.votes);
+    }, 0);
+    var gained = totalNow - totalStart;
+
+    var html = '';
+    html += '<div class="headline-stat">'
+      + '<div class="num">' + (gained > 0 ? '+' + gained : gained) + '</div>'
+      + '<div class="label">' + (baseline
+          ? 'new votes cast since the last check — ' + songs.length + ' songs on the wall, ' + totalStart + ' → ' + totalNow + ' total votes'
+          : totalNow + ' total votes across ' + songs.length + ' songs — no baseline recorded yet, so deltas aren\'t available')
+      + '</div></div>';
+
+    html += '<div class="section-label">' + (baseline ? 'Since Last Check → Now' : 'Standings') + '</div>'
+      + '<div class="cols"><div class="col list" id="colA"></div><div class="col list" id="colB"></div></div>';
+    html += '<div class="section-label">Pending Your Review</div><div class="list" id="pendingList"></div>';
+
+    bodyEl.innerHTML = html;
+
+    var colA = document.getElementById('colA');
+    var colB = document.getElementById('colB');
+    var half = Math.ceil(songs.length / 2);
+    songs.forEach(function(s, i){
+      var known = typeof bySong[s.id] === 'number';
+      var start = known ? bySong[s.id] : s.votes;
+      var delta = s.votes - start;
+      var deltaHtml = !known
+        ? '<div class="delta new">NEW</div>'
+        : '<div class="delta ' + (delta > 0 ? 'pos' : 'flat') + '">' + (delta > 0 ? '+' + delta : '—') + '</div>';
+      var row = document.createElement('div');
+      row.className = 'row' + (i === 0 ? ' top' : '');
+      row.innerHTML =
+        '<div class="rank">' + (i === 0 ? '★' : String(i + 1).padStart(2, '0')) + '</div>' +
+        '<div class="song-name">' + escapeHtml(s.song) + '<span class="artist">' + escapeHtml(s.artist) + '</span></div>' +
+        '<div class="votes"><span class="start">' + start + '</span><span class="arrow">→</span><span class="now">' + s.votes + '</span></div>' +
+        deltaHtml;
+      (i < half ? colA : colB).appendChild(row);
+    });
+
+    var pendingEl = document.getElementById('pendingList');
+    if (!pending.length) {
+      pendingEl.innerHTML = '<div class="empty" style="padding:10px 14px">Nothing waiting on approval right now.</div>';
+    } else {
+      pending.forEach(function(s){
+        var row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML =
+          '<div class="rank">•</div>' +
+          '<div class="song-name">' + escapeHtml(s.song) + '<span class="artist">' + escapeHtml(s.artist) + '</span></div>' +
+          '<div class="votes"></div>' +
+          '<div class="delta new">NEW</div>';
+        pendingEl.appendChild(row);
+      });
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  syncBtn.addEventListener('click', sync);
+  sync();
+})();
+</script>
+</body>
+</html>
