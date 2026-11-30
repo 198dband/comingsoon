@@ -353,7 +353,7 @@
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.fillStyle = '#8B8474';
     ctx.textAlign = 'center';
-    ctx.fillText('1980D · SIDE C · MAKE YOUR OWN AT 1980D.COM', W/2, H - 24);
+    ctx.fillText('The Enders · SIDE C · MAKE YOUR OWN AT 1980D.COM', W/2, H - 24);
     ctx.textAlign = 'left';
 
     els.cassetteWrap.style.display = 'block';
@@ -402,7 +402,7 @@
   }
 
   function canvasFilename(){
-    return '1980D-mixtape-' + (state.title || 'untitled').replace(/[^a-z0-9]+/gi,'-').toLowerCase() + '.png';
+    return 'The-Enders-mixtape-' + (state.title || 'untitled').replace(/[^a-z0-9]+/gi,'-').toLowerCase() + '.png';
   }
 
   function downloadCanvas(){
@@ -421,7 +421,7 @@
       if(navigator.canShare && navigator.canShare({ files: [file] })){
         navigator.share({
           files: [file],
-          title: '1980D Mixtape',
+          title: 'The Enders Mixtape',
           text: (state.title || 'My mixtape') + ' — made at 1980d.com',
         }).catch(function(){});
       } else {
