@@ -1,0 +1,107 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "wall": {
+      ".read": true,
+      "$id": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['song','artist','votes']) && (data.exists() ? (newData.child('visible').val() === data.child('visible').val() && newData.child('added').val() === data.child('added').val() && newData.child('song').val() === data.child('song').val() && newData.child('artist').val() === data.child('artist').val() && newData.child('order').val() === data.child('order').val()) : (newData.child('visible').val() === false && newData.child('added').val() === false && newData.child('votes').val() === 1))",
+        "song":        { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+        "artist":      { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+        "by":          { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "submittedBy": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "anonymous":   { ".validate": "newData.isBoolean()" },
+        "notifyOnAdd": { ".validate": "newData.isBoolean()" },
+        "visible":     { ".validate": "newData.isBoolean()" },
+        "added":       { ".validate": "newData.isBoolean()" },
+        "order":       { ".validate": "newData.isNumber()" },
+        "votes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && ((data.exists() && (newData.val() === data.val() || newData.val() === data.val() + 1 || newData.val() === data.val() - 1)) || (!data.exists() && newData.val() === 1 && newData.parent().hasChildren(['song','artist'])))"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "wallNotify": {
+      "$id": {
+        "$push": {
+          ".write": "!data.exists() && newData.exists() && root.child('wall').child($id).exists()",
+          ".validate": "newData.hasChildren(['email','t'])",
+          "email": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 200 && newData.val().matches(/^[^@\\s]+@[^@\\s]+$/)" },
+          "t":     { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "wallBaseline": { ".read": true },
+
+    "shows": { ".read": true },
+    "videos": { ".read": true },
+    "quotes": { ".read": true },
+    "config": { ".read": true },
+
+    "mixtapes": {
+      ".read": true,
+      "$id": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['title','aSide','bSide','createdAt'])",
+        "title":       { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+        "by":          { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "submittedBy": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "anonymous":   { ".validate": "newData.isBoolean()" },
+        "createdAt":   { ".validate": "newData.isNumber()" },
+        "ua":          { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "aSide": { "$slot": { ".validate": "$slot.matches(/^[0-5]$/) && newData.hasChild('title')", "title": { ".validate": "newData.isString() && newData.val().length <= 120" }, "artist": { ".validate": "newData.isString() && newData.val().length <= 120" }, "fromWall": { ".validate": "newData.isBoolean()" }, "custom": { ".validate": "newData.isBoolean()" }, "$other": { ".validate": false } } },
+        "bSide": { "$slot": { ".validate": "$slot.matches(/^[0-5]$/) && newData.hasChild('title')", "title": { ".validate": "newData.isString() && newData.val().length <= 120" }, "artist": { ".validate": "newData.isString() && newData.val().length <= 120" }, "fromWall": { ".validate": "newData.isBoolean()" }, "custom": { ".validate": "newData.isBoolean()" }, "$other": { ".validate": false } } },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "mailinglist": {
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['email','t'])",
+        "email": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 200 && newData.val().matches(/^[^@\\s]+@[^@\\s]+$/)" },
+        "t":     { ".validate": "newData.isNumber()" },
+        "side":  { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "bookings": {
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name','email','t'])",
+        "name":    { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+        "email":   { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 200 && newData.val().matches(/^[^@\\s]+@[^@\\s]+$/)" },
+        "kind":    { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "date":    { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "time":    { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "budget":  { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "songs":   { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "details": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "picked":  { "$i": { ".validate": "(newData.isString() && newData.val().length <= 200) || newData.isNumber()" } },
+        "t":       { ".validate": "newData.isNumber()" },
+        "side":    { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "$other":  { ".validate": false }
+      }
+    },
+
+    "hits": {
+      ".read": true,
+      "$source": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChild('t')",
+          "t":   { ".validate": "newData.isNumber()" },
+          "ref": { ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 200)" },
+          "ua":  { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
