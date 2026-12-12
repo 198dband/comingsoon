@@ -4,3 +4,6 @@
 
 /beta.html
   X-Robots-Tag: noindex
+
+/assets/v/*
+  Cache-Control: public, max-age=31536000, immutable

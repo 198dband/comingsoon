@@ -1,0 +1,1 @@
+window.LOGO_ENDERS = "";
