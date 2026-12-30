@@ -231,7 +231,7 @@ function Hero({ onJump, marqueeOn }){
         <div className="hero-stats">
           <div className="hero-stat">
             <div className="k">Based In</div>
-            <div className="v">Snohomish Co.</div>
+            <div className="v">Seattle</div>
           </div>
           <div className="hero-stat">
             <div className="k">Era</div>
@@ -672,7 +672,7 @@ function Footer(){
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 The Enders · Snohomish County, WA · Alternative nostalgia, played loud</span>
+          <span>© 2026 The Enders · Seattle, WA · Alternative nostalgia, played loud</span>
           <span>✦ ✦ ✦</span>
         </div>
       </div>

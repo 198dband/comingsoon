@@ -1,4 +1,4 @@
-// Extract the gzip+base64 JS modules from a 1980D bundled HTML file.
+// Extract the gzip+base64 JS modules from an Enders bundled HTML file.
 // Usage: node tools/extract.js <input.html> <outputDir>
 const fs = require('fs');
 const path = require('path');

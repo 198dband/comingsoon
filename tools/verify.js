@@ -1,4 +1,4 @@
-// Verify every compressed module in a 1980D bundled HTML file still
+// Verify every compressed module in an Enders bundled HTML file still
 // gunzips cleanly. Run after any repack, before installing over beta.html.
 // Usage: node tools/verify.js <file.html>
 const fs = require('fs');

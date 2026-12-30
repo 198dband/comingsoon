@@ -337,7 +337,7 @@
 
     ctx.font = "13px 'JetBrains Mono', monospace";
     ctx.fillStyle = '#8B8474';
-    var byLine = (state.anonymous ? '@anon' : (state.by.trim() || '@anon')) + '  ·  1980d.com';
+    var byLine = (state.anonymous ? '@anon' : (state.by.trim() || '@anon')) + '  ·  theendersband.com';
     ctx.fillText(byLine, padX + 20, labelY + 68);
 
     // two columns: A / B side track list
@@ -355,7 +355,7 @@
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.fillStyle = '#8B8474';
     ctx.textAlign = 'center';
-    ctx.fillText('The Enders · SIDE C · MAKE YOUR OWN AT 1980D.COM', W/2, H - 24);
+    ctx.fillText('The Enders · SIDE C · MAKE YOUR OWN AT THEENDERSBAND.COM', W/2, H - 24);
     ctx.textAlign = 'left';
 
     els.cassetteWrap.style.display = 'block';
@@ -424,7 +424,7 @@
         navigator.share({
           files: [file],
           title: 'The Enders Mixtape',
-          text: (state.title || 'My mixtape') + ' — made at 1980d.com',
+          text: (state.title || 'My mixtape') + ' — made at theendersband.com',
         }).catch(function(){});
       } else {
         downloadCanvas();

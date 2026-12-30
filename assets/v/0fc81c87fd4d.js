@@ -220,7 +220,7 @@ function Hero({ go }){
       <div className="wrap">
         <div className="hero-frame">
           <div className="hero-meta">
-            <span>Vol. '99 · Issue One · Snohomish County Edition</span>
+            <span>Vol. '99 · Issue One · Seattle Edition</span>
             <span className="stamp">
               {(()=>{ const n = getNextShow(shows); return n ? `Next Show — ${n.mo} ${n.day} · ${n.venue}${n.city !== 'Private Event' ? ', ' + n.city : ''}` : 'New shows announced soon'; })()}
             </span>
@@ -239,7 +239,7 @@ function Hero({ go }){
               </h1>
               <p className="hero-sub">
                 All the songs from your old iPod Mini — <b>louder.</b> Pop-punk, alt-rock,
-                and one-hit wonders, played the way you remember them. Snohomish County cover band
+                and one-hit wonders, played the way you remember them. Seattle cover band
                 dealing in pure alternative nostalgia —
                 <b> we bring the band, you bring the chorus.</b> (The name? The end of the '90s
                 and the early 2000s, the last great stretch of radio, CDs and iPod Minis.)
@@ -706,7 +706,7 @@ function Footer(){
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 The Enders · Snohomish County · Alternative nostalgia on cassette</span>
+          <span>© 2026 The Enders · Seattle · Alternative nostalgia on cassette</span>
           <span>Made on a trapper keeper</span>
         </div>
       </div>

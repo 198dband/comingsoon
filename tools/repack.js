@@ -1,4 +1,4 @@
-// Re-inject edited JS modules back into a 1980D bundled HTML file.
+// Re-inject edited JS modules back into an Enders bundled HTML file.
 // For every <uuid>.js / <uuid>.jsx file in <moduleDir>, gzip+base64 it and
 // replace that uuid's "data" field in the HTML manifest. Only the data field
 // is touched; everything else in the file is preserved byte-for-byte.
