@@ -72,7 +72,7 @@ const SHOWS_SEED = [
 
 // Shows kept in the site itself; merged with the Firebase list (same date + venue = Firebase wins).
 const SITE_SHOWS = [
-  { year:2027, mo:"FEB", day:"27", moNum:2, dayNum:27, venue:"Peace of Mind Brewing", city:"Lynnwood, WA", time:"TBD", tag:"Brewery Show",
+  { year:2027, mo:"FEB", day:"27", moNum:2, dayNum:27, venue:"Peace of Mind Brewing", city:"Lynnwood, WA", time:"Doors 7 PM · Show 8 PM", tag:"Brewery Show",
     url:"https://www.peaceofmindbrewing.com/", address:"18411 Hwy 99, Lynnwood, WA 98037", phone:"(425) 361-1584",
     mapUrl:"https://www.google.com/maps/dir/?api=1&destination=Peace%20of%20Mind%20Brewing%2C%2018411%20Hwy%2099%2C%20Lynnwood%2C%20WA%2098037" },
 ];
