@@ -45,6 +45,18 @@ const SHOWS_SEED = [
   { year:2026, mo:"AUG", day:"04", moNum:8,  dayNum:4,  venue:"Edmonds Block Party",         city:"Edmonds, WA",   time:"TBD",     tag:"Block Party",             free:true },
 ];
 
+// Shows kept in the site itself; merged with the Firebase list (same date + venue = Firebase wins).
+const SITE_SHOWS = [
+  { year:2027, mo:"FEB", day:"27", moNum:2, dayNum:27, venue:"Peace of Mind Brewing", city:"Lynnwood, WA", time:"TBD", tag:"Brewery Show",
+    url:"https://www.peaceofmindbrewing.com/", address:"18411 Hwy 99, Lynnwood, WA 98037", phone:"(425) 361-1584",
+    mapUrl:"https://www.google.com/maps/dir/?api=1&destination=Peace%20of%20Mind%20Brewing%2C%2018411%20Hwy%2099%2C%20Lynnwood%2C%20WA%2098037" },
+];
+const showNum = (s) => s.year*10000 + s.moNum*100 + s.dayNum;
+function withSiteShows(list){
+  const extra = SITE_SHOWS.filter(x => !list.some(s => showNum(s) === showNum(x) && s.venue === x.venue));
+  return [...list, ...extra].sort((a,b) => showNum(a) - showNum(b));
+}
+
 function getNextShow(shows){
   const list = (shows && shows.length) ? shows : SHOWS_SEED;
   const today = new Date();
@@ -70,7 +82,7 @@ function wallReadMine(){ try { return new Set(JSON.parse(localStorage.getItem(MY
 function wallWriteMine(set){ try { localStorage.setItem(MY_VOTES_KEY, JSON.stringify([...set])); } catch(e){} }
 
 function useShows(){
-  const [shows, setShows] = React.useState(SHOWS_SEED);
+  const [shows, setShows] = React.useState(() => withSiteShows(SHOWS_SEED));
   React.useEffect(()=>{
     const db = wallGetDb();
     if(!db) return;
@@ -79,8 +91,7 @@ function useShows(){
     const cb = ref.on('value', s=>{
       const v = s.val();
       const list = v ? Object.values(v) : SHOWS_SEED;
-      list.sort((a,b)=> (a.year*10000+a.moNum*100+a.dayNum) - (b.year*10000+b.moNum*100+b.dayNum));
-      setShows(list);
+      setShows(withSiteShows(list));
     }, ()=>{});
     return ()=> ref.off('value', cb);
   }, []);
@@ -405,8 +416,14 @@ function Shows(){
                 <span className="mo">{s.mo}</span>{s.day}
               </div>
               <div>
-                <div className="show-venue">{s.venue}</div>
-                <div className="show-city">{s.city}</div>
+                <div className="show-venue">{s.url ? <a href={s.url} target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline',textUnderlineOffset:'4px'}}>{s.venue} ↗</a> : s.venue}</div>
+                <div className="show-city">{s.address || s.city}</div>
+                {(s.mapUrl || s.phone) && (
+                  <div className="show-city" style={{display:'flex',flexWrap:'wrap',gap:'0 18px'}}>
+                    {s.mapUrl && <a href={s.mapUrl} target="_blank" rel="noopener" style={{color:'var(--accent)',textDecoration:'underline',textUnderlineOffset:'3px',padding:'6px 0'}}>Get directions ↗</a>}
+                    {s.phone && <a href={'tel:+1' + s.phone.replace(/\D/g,'')} style={{color:'inherit',padding:'6px 0'}}>{s.phone}</a>}
+                  </div>
+                )}
               </div>
               <div className="show-time">{s.time}</div>
               <div className={"show-tag" + (s.free ? " free" : "")}>{s.tag}</div>
