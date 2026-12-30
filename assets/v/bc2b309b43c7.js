@@ -1,3 +1,8 @@
+
+
+
+
+
 // The Enders — Mall Era variant
 const { useState, useMemo, useEffect, useRef } = React;
 // ─── SETLIST (regrouped by vibe) ────────────────────────────────────
@@ -44,25 +49,31 @@ const BUCKETS = [
 const ALL_SONGS = BUCKETS.flatMap(b => b.songs);
 
 // ─── VOTING WALL SEED ───────────────────────────────────────────────
+// Fallback copy of the real wall (snapshot 2026-12-30), shown only until the live list loads.
 const WALL_SEED = [
-  { song:"All the Small Things",   artist:"Blink-182",              by:"@maddie",    votes: 47, added:true },
-  { song:"Bitch", artist:"Meredith Brooks", by:"@TheEnders", votes:6, added:true },
-  { song:"Everlong",               artist:"Foo Fighters",           by:"@everyone",  votes: 38 },
-  { song:"Iris",                   artist:"Goo Goo Dolls",          by:"@priya_p",   votes: 29 },
-  { song:"One Headlight",          artist:"The Wallflowers",        by:"@dj_jordan", votes: 26 },
-  { song:"Basket Case",            artist:"Green Day",              by:"@tylerb",    votes: 22 },
-  { song:"Sweetness",              artist:"Jimmy Eat World",        by:"@avery",     votes: 19 },
-  { song:"Come as You Are",        artist:"Nirvana",                by:"@devon",     votes: 17 },
-  { song:"Interstate Love Song",   artist:"Stone Temple Pilots",   by:"@caseyy",    votes: 15 },
-  { song:"In Too Deep",            artist:"Sum 41",                 by:"@sam.k",     votes: 14 },
-  { song:"My Friends Over You",    artist:"New Found Glory",        by:"@caseyy",    votes: 12 },
-  { song:"Buddy Holly",            artist:"Weezer",                 by:"@sam.k",     votes: 11 },
-  { song:"Glycerine",              artist:"Bush",                   by:"@maddie",    votes:  9 },
-  { song:"Plush",                  artist:"Stone Temple Pilots",    by:"@blair",     votes:  8 },
-  { song:"Mr. Jones",              artist:"Counting Crows",         by:"@hannah",    votes:  7 },
-  { song:"When I Come Around",     artist:"Green Day",              by:"@nick",      votes:  6 },
-  { song:"Flagpole Sitta",         artist:"Harvey Danger",          by:"@nick",      votes:  5 },
-  { song:"Semi-Charmed Life",       artist:"Third Eye Blind",        by:"@TheEnders",     votes: 12, added: true },
+  { song:"Semi-Charmed Life", artist:"Third Eye Blind", by:"@anon", votes:8, added:true },
+  { song:"All the Small Things", artist:"Blink-182", by:"@anon", votes:7, added:true },
+  { song:"Bitch", artist:"Meredith Brooks", by:"@anon", votes:6, added:true },
+  { song:"Iris", artist:"Goo Goo Dolls", by:"@anon", votes:7 },
+  { song:"You Oughta Know", artist:"Alanis Morissette", by:"@anon", votes:6 },
+  { song:"Cannonball", artist:"The Breeders", by:"@anon", votes:4 },
+  { song:"Everlong", artist:"Foo Fighters", by:"@anon", votes:4 },
+  { song:"One Headlight", artist:"The Wallflowers", by:"@anon", votes:3 },
+  { song:"Stupid Girl", artist:"Garbage", by:"@anon", votes:3 },
+  { song:"Come as You Are", artist:"Nirvana", by:"@anon", votes:3 },
+  { song:"Torn", artist:"Natalie Imbruglia", by:"@anon", votes:3 },
+  { song:"When I Come Around", artist:"Green Day", by:"@anon", votes:3 },
+  { song:"Fell in love with a girl", artist:"The white stripes", by:"@anon", votes:3 },
+  { song:"Spiderwebs", artist:"No doubt", by:"@anon", votes:3 },
+  { song:"Sweetness", artist:"Jimmy Eat World", by:"@anon", votes:2 },
+  { song:"Interstate Love Song", artist:"Stone Temple Pilots", by:"@anon", votes:2 },
+  { song:"In Too Deep", artist:"Sum 41", by:"@anon", votes:2 },
+  { song:"Mr. Jones", artist:"Counting Crows", by:"@anon", votes:2 },
+  { song:"All I Wanna Do", artist:"Sheryl Crow", by:"@anon", votes:2 },
+  { song:"Amber", artist:"311", by:"@anon", votes:2 },
+  { song:"Feelin' Alright", artist:"LEN", by:"@anon", votes:2 },
+  { song:"Slide", artist:"Goo Goo Dolls", by:"@anon", votes:2 },
+  { song:"Sugar High", artist:"Coyote Shivers", by:"@anon", votes:1 },
 ];
 
 // ─── SHOWS ──────────────────────────────────────────────────────────
@@ -141,18 +152,6 @@ const PRICING = [
   { kind:"Corporate / Brand", amount:"$2.4K", detail:"Clean set available (no Dammit). 1-hr or 2-hr.", featured:false },
 ];
 
-// ─── TESTIMONIALS (AIM-style) ───────────────────────────────────────
-const CHAT = [
-  { who:"BalLrdBarKate2003", side:"them", t:"10:42 PM", text:"y'all PACKED my bar til last call??? signed for october, weds slot. send invoice." },
-  { who:"TheEnders",          side:"us",   t:"10:43 PM", text:"on it. catering tip: people will tip extra during Boys of Summer." },
-  { who:"system",            side:"system", text:"WeddingBrideKels has joined the chat" },
-  { who:"WeddingBrideKels",  side:"them", t:"11:01 PM", text:"my dad cried during Iris. my mom cried during Sk8r Boi. ten out of ten." },
-  { who:"TheEnders",          side:"us",   t:"11:02 PM", text:"those are the only correct reactions" },
-];
-
-// ─── ICONS ──────────────────────────────────────────────────────────
-const Arrow = (p) => <svg viewBox="0 0 60 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" {...p}><path d="M2 30 Q 20 10, 55 22 M48 14 L 55 22 L 46 27"/></svg>;
-
 function TopBar({ go }){
   return (
     <div className="topbar" role="banner">
@@ -211,29 +210,6 @@ function Nav({ go }){
       </div>
     </nav>
   );
-}
-
-// ─── COUNTDOWN HOOK ─────────────────────────────────────────────────
-function useCountdown(show){
-  const calc = () => {
-    if(!show) return {days:0,hours:0,mins:0,secs:0,past:true};
-    const target = new Date(show.year, show.moNum - 1, show.dayNum, 20, 0, 0);
-    const diff = target - Date.now();
-    if(diff <= 0) return {days:0,hours:0,mins:0,secs:0,past:true};
-    return {
-      days:  Math.floor(diff / 86400000),
-      hours: Math.floor((diff % 86400000) / 3600000),
-      mins:  Math.floor((diff % 3600000)  / 60000),
-      secs:  Math.floor((diff % 60000)    / 1000),
-      past:  false,
-    };
-  };
-  const [cd, setCd] = useState(calc);
-  useEffect(()=>{
-    const id = setInterval(()=>setCd(calc()), 1000);
-    return ()=>clearInterval(id);
-  }, [show ? show.dayNum : null, show ? show.moNum : null, show ? show.year : null]);
-  return cd;
 }
 
 // ─── HERO ───────────────────────────────────────────────────────────
@@ -356,96 +332,6 @@ function Shows(){
         </div>
       </div>
     </section>
-  );
-}
-
-// ─── SETLIST (whiteboard) ───────────────────────────────────────────
-function Setlist(){
-  return (
-    <section id="setlist" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-tag"><span className="num">02</span> The Setlist</div>
-            <h2 className="section-title"><span className="hl">All bangers.</span><br/><span className="pink">No filler.</span></h2>
-          </div>
-          <p className="section-desc">
-            A sample of what we play, grouped how we play 'em.
-            Filter the night by mood — the band reads the room.
-          </p>
-        </div>
-
-        <div className="whiteboard">
-          <h3 className="wb-header">
-            Tonight's Set
-            <span className="sub">— The Enders · whiteboard, ballard, last tues</span>
-          </h3>
-
-          <div className="wb-buckets">
-            {BUCKETS.map((b, bi) => (
-              <div key={b.id} className="wb-bucket">
-                <h4>{b.title}</h4>
-                <ul className="wb-list">
-                  {b.songs.map((s, si) => (
-                    <li key={s.t} className="wb-song">
-                      <span className="wb-num">{String(si+1).padStart(2,'0')}.</span>
-                      <span className="wb-title">{s.t}<span className="by">— {s.a}</span></span>
-                      <span className="wb-year">Class of {String(s.y).slice(-2)}'</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="wb-foot">
-            <span className="sig">— The Enders</span>
-            <button
-              className="wb-vote-cta"
-              onClick={()=>{
-                const el = document.getElementById('wall');
-                if(el){ const y = el.getBoundingClientRect().top + window.scrollY - 56; window.scrollTo({top:y,behavior:'smooth'}); }
-              }}
-            >
-              <span className="wb-vote-arrow" aria-hidden="true">
-                <svg viewBox="0 0 64 50" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 6 Q 28 6, 36 24 T 44 44" />
-                  <path d="M36 34 L 44 44 L 54 38" />
-                </svg>
-              </span>
-              <span className="wb-vote-text">
-                <b>Don't see yours?</b>
-                <span>Vote &amp; add to the wall</span>
-              </span>
-              <span className="wb-vote-pill">Vote ↓</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Intermission(){
-  const go = () => {
-    const el = document.getElementById('wall');
-    if(el){
-      const y = el.getBoundingClientRect().top + window.scrollY - 56;
-      window.scrollTo({top:y,behavior:'smooth'});
-    }
-  };
-  return (
-    <div className="intermission">
-      <div className="wrap intermission-row">
-        <div className="intermission-lhs">
-          <span className="intermission-badge">★ Intermission</span>
-          <h3>You pick the next song we play. <span className="hl">Seriously.</span></h3>
-        </div>
-        <button className="intermission-cta" onClick={go}>
-          Go vote on the wall <span className="down">↓</span>
-        </button>
-      </div>
-    </div>
   );
 }
 
@@ -750,54 +636,6 @@ function Book(){
               </div>
             )}
           </form>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── TESTIMONIALS / AIM CHAT ────────────────────────────────────────
-function Receipts(){
-  return (
-    <section id="receipts" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-tag"><span className="num">05</span> Receipts</div>
-            <h2 className="section-title"><span className="hl">What people</span><br/><span className="blue">actually say.</span></h2>
-          </div>
-          <p className="section-desc">
-            Real DMs from venue owners and brides. <b>Names anonymized,</b> typos preserved.
-          </p>
-        </div>
-
-        <div className="aim">
-          <div className="aim-titlebar">
-            <span className="lhs">
-              <span style={{fontFamily:'var(--chunky)',fontSize:13}}>The Enders</span>
-              <span>· Buddy List Convos</span>
-            </span>
-            <span className="ctrl">
-              <span>_</span>
-              <span>□</span>
-              <span>×</span>
-            </span>
-          </div>
-          <div className="aim-body">
-            {CHAT.map((m, i) => (
-              m.side === 'system' ? (
-                <div key={i} className="msg system">{m.text}</div>
-              ) : (
-                <div key={i} className={"msg " + m.side} style={{alignSelf: m.side==='us' ? 'flex-end' : 'flex-start', textAlign: m.side==='us' ? 'right' : 'left'}}>
-                  <div className="who">
-                    {m.who}<span className="ts">{m.t}</span>
-                  </div>
-                  <p>{m.text}</p>
-                </div>
-              )
-            ))}
-            <div className="msg system" style={{color:'var(--muted)'}}>End of conversation</div>
-          </div>
         </div>
       </div>
     </section>

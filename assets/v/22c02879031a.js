@@ -1,3 +1,14 @@
+
+
+
+
+
+
+
+
+
+
+
 // The Enders band site — main app
 const { useState, useEffect, useRef, useMemo } = React;
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
@@ -7,39 +18,6 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "marqueeOn": true,
   "grain": true
 }/*EDITMODE-END*/;
-
-// ─── DATA ──────────────────────────────────────────────────────────────────
-
-// The real setlist — 18 songs.
-const SETLIST = [
-  { title: "The Middle",         artist: "Jimmy Eat World",          year: 2001, tags: ["anthem","pop-punk"] },
-  { title: "Sk8r Boi",           artist: "Avril Lavigne",            year: 2002, tags: ["pop-punk","anthem"] },
-  { title: "Dammit",             artist: "Blink-182",                year: 1997, tags: ["pop-punk"] },
-  { title: "Open Road Song",     artist: "Eve 6",                    year: 1998, tags: ["pop-punk","alt"] },
-  { title: "Semi-Charmed Life",  artist: "Third Eye Blind",          year: 1997, tags: ["anthem","alt"] },
-  { title: "Bound for the Floor",artist: "Local H",                  year: 1996, tags: ["alt","one-hit"] },
-  { title: "What's Up?",         artist: "4 Non Blondes",            year: 1992, tags: ["anthem","one-hit"] },
-  { title: "Miserable",          artist: "Lit",                      year: 2000, tags: ["alt","one-hit"] },
-  { title: "Zombie",             artist: "The Cranberries",          year: 1994, tags: ["anthem","alt"] },
-  { title: "Feel the Pain",      artist: "Dinosaur Jr.",             year: 1994, tags: ["alt"] },
-  { title: "Santa Monica",       artist: "Everclear",                year: 1995, tags: ["alt","anthem"] },
-  { title: "Brain Stew",         artist: "Green Day",                year: 1995, tags: ["pop-punk"] },
-  { title: "Memory",             artist: "Sugarcult",                year: 2004, tags: ["pop-punk"] },
-  { title: "Kiss Me",            artist: "Sixpence None the Richer", year: 1997, tags: ["slow-burn","anthem"] },
-  { title: "1985",               artist: "Bowling for Soup",         year: 2004, tags: ["pop-punk","anthem"] },
-  { title: "Boys of Summer",     artist: "The Ataris / Don Henley",  year: 2003, tags: ["anthem","slow-burn"] },
-  { title: "All the Small Things", artist: "Blink-182",              year: 1999, tags: ["pop-punk","anthem"] },
-  { title: "Bitch",              artist: "Meredith Brooks",          year: 1997, tags: ["anthem","one-hit"] },
-];
-
-const FILTERS = [
-  { id:"all",        label:"All Songs" },
-  { id:"anthem",     label:"Sing-Alongs" },
-  { id:"pop-punk",   label:"Pop-Punk" },
-  { id:"alt",        label:"Alt-Rock" },
-  { id:"slow-burn",  label:"Slow Burn" },
-  { id:"one-hit",    label:"One-Hit Wonders" },
-];
 
 const SHOWS_SEED = [
   { year:2026, mo:"JUN", day:"06", moNum:6,  dayNum:6,  venue:"Isabel's Backyard Birthday", city:"Private Event", time:"7:00 PM", tag:"Private",                  isBooked:true },
@@ -107,43 +85,31 @@ function isPastShow(s){
   return s.year*10000 + s.moNum*100 + s.dayNum < n;
 }
 
-const SEED_REQUESTS = [
-  { name: "Maddie",  artist: "Jimmy Eat World",     song: "Sweetness",              t: "2m" },
-  { name: "Jordan",  artist: "Blink-182",           song: "All the Small Things",   t: "4m" },
-  { name: "Sam",     artist: "Sum 41",              song: "In Too Deep",            t: "11m"},
-  { name: "Priya",   artist: "Third Eye Blind",     song: "Jumper",                 t: "18m"},
-  { name: "Tyler",   artist: "New Found Glory",     song: "My Friends Over You",    t: "23m"},
-  { name: "Avery",   artist: "Green Day",           song: "Basket Case",            t: "31m"},
-  { name: "Devon",   artist: "Smash Mouth",         song: "All Star",               t: "44m"},
-  { name: "Casey",   artist: "The Killers",         song: "Mr. Brightside",         t: "1h" },
-];
-
+// Fallback copy of the real wall (snapshot 2026-12-30), shown only until the live list loads.
 const SUGGEST_SEED = [
-  { song:"All the Small Things",  artist:"Blink-182",            by:"@maddie",    votes:47, added:true },
-  { song:"Bitch", artist:"Meredith Brooks", by:"@TheEnders", votes:6, added:true },
-  { song:"Everlong",              artist:"Foo Fighters",         by:"@everyone",  votes:38 },
-  { song:"Iris",                  artist:"Goo Goo Dolls",        by:"@priya_p",   votes:29 },
-  { song:"One Headlight",         artist:"The Wallflowers",      by:"@dj_jordan", votes:26 },
-  { song:"Basket Case",           artist:"Green Day",            by:"@tylerb",    votes:22 },
-  { song:"Sweetness",             artist:"Jimmy Eat World",      by:"@avery",     votes:19 },
-  { song:"Come as You Are",       artist:"Nirvana",              by:"@devon",     votes:17 },
-  { song:"Interstate Love Song",  artist:"Stone Temple Pilots",  by:"@caseyy",    votes:15 },
-  { song:"In Too Deep",           artist:"Sum 41",               by:"@sam.k",     votes:14 },
-  { song:"My Friends Over You",   artist:"New Found Glory",      by:"@caseyy",    votes:12 },
-  { song:"Buddy Holly",           artist:"Weezer",               by:"@blair",     votes:11 },
-  { song:"Glycerine",             artist:"Bush",                 by:"@maddie",    votes: 9 },
-  { song:"Plush",                 artist:"Stone Temple Pilots",  by:"@blair",     votes: 8 },
-  { song:"Mr. Jones",             artist:"Counting Crows",       by:"@hannah",    votes: 7 },
-  { song:"When I Come Around",    artist:"Green Day",            by:"@nick",      votes: 6 },
-  { song:"Flagpole Sitta",        artist:"Harvey Danger",        by:"@nick",      votes: 5 },
-  { song:"Semi-Charmed Life",     artist:"Third Eye Blind",      by:"@TheEnders",     votes:12, added:true },
-];
-const SUGGEST_KEY = '1980d_suggest_v1';
-
-const QUOTES = [
-  { text: "They played Sk8r Boi, my whole table screamed every word, the bartender cried. Ten out of ten.", who: "Hannah R.", where: "Sunset Tavern, March '26" },
-  { text: "We hired them for our wedding because we wanted dance-floor chaos. We got it. Three encores.", who: "The Garcias", where: "Wedding · Bainbridge" },
-  { text: "Tightest cover band in the city right now. They make 1992 feel like last week.", who: "Joel P.", where: "KEXP listener" },
+  { song:"Semi-Charmed Life", artist:"Third Eye Blind", by:"@anon", votes:8, added:true },
+  { song:"All the Small Things", artist:"Blink-182", by:"@anon", votes:7, added:true },
+  { song:"Bitch", artist:"Meredith Brooks", by:"@anon", votes:6, added:true },
+  { song:"Iris", artist:"Goo Goo Dolls", by:"@anon", votes:7 },
+  { song:"You Oughta Know", artist:"Alanis Morissette", by:"@anon", votes:6 },
+  { song:"Cannonball", artist:"The Breeders", by:"@anon", votes:4 },
+  { song:"Everlong", artist:"Foo Fighters", by:"@anon", votes:4 },
+  { song:"One Headlight", artist:"The Wallflowers", by:"@anon", votes:3 },
+  { song:"Stupid Girl", artist:"Garbage", by:"@anon", votes:3 },
+  { song:"Come as You Are", artist:"Nirvana", by:"@anon", votes:3 },
+  { song:"Torn", artist:"Natalie Imbruglia", by:"@anon", votes:3 },
+  { song:"When I Come Around", artist:"Green Day", by:"@anon", votes:3 },
+  { song:"Fell in love with a girl", artist:"The white stripes", by:"@anon", votes:3 },
+  { song:"Spiderwebs", artist:"No doubt", by:"@anon", votes:3 },
+  { song:"Sweetness", artist:"Jimmy Eat World", by:"@anon", votes:2 },
+  { song:"Interstate Love Song", artist:"Stone Temple Pilots", by:"@anon", votes:2 },
+  { song:"In Too Deep", artist:"Sum 41", by:"@anon", votes:2 },
+  { song:"Mr. Jones", artist:"Counting Crows", by:"@anon", votes:2 },
+  { song:"All I Wanna Do", artist:"Sheryl Crow", by:"@anon", votes:2 },
+  { song:"Amber", artist:"311", by:"@anon", votes:2 },
+  { song:"Feelin' Alright", artist:"LEN", by:"@anon", votes:2 },
+  { song:"Slide", artist:"Goo Goo Dolls", by:"@anon", votes:2 },
+  { song:"Sugar High", artist:"Coyote Shivers", by:"@anon", votes:1 },
 ];
 
 const BOOKING_TYPES = [
@@ -163,7 +129,6 @@ const FONTS = ["Anton", "Big Shoulders Display", "Bungee"];
 
 // ─── ICONS ─────────────────────────────────────────────────────────────────
 const Arrow = (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...p}><path d="M5 12h14M13 5l7 7-7 7"/></svg>;
-const Play  = (p) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M6 4l14 8L6 20z"/></svg>;
 
 // ─── NAV ───────────────────────────────────────────────────────────────────
 function Nav({ onJump }){
@@ -328,75 +293,6 @@ function Marquee({ enabled }){
   );
 }
 
-// ─── THE SET ───────────────────────────────────────────────────────────────
-function TheSet(){
-  const [filter, setFilter] = useState("all");
-  const visible = useMemo(() => {
-    if(filter === "all") return SETLIST;
-    return SETLIST.filter(s => s.tags.includes(filter));
-  }, [filter]);
-
-  return (
-    <section id="set" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-num">§ 01 — The Setlist</div>
-            <h2 className="section-title"><em>All bangers.</em><br/>No filler.</h2>
-          </div>
-          <p className="section-desc">
-            A sample of what we play. We rotate, swap, and add by request — the chorus you've been waiting for is
-            probably already in the set. Filter by mood.
-          </p>
-        </div>
-
-        <div className="setlist-toolbar">
-          <div className="filters">
-            {FILTERS.map(f =>
-              <button
-                key={f.id}
-                className={"filter" + (filter===f.id ? " on" : "")}
-                onClick={()=>setFilter(f.id)}
-              >{f.label}</button>
-            )}
-          </div>
-        </div>
-
-        <div className="setlist">
-          {visible.map((s,i) => {
-            const realIdx = SETLIST.indexOf(s);
-            const primaryTag = s.tags[0];
-            return (
-              <div key={s.title} className="song">
-                <div className="song-num">{String(realIdx+1).padStart(2,'0')}</div>
-                <div>
-                  <div className="song-title">{s.title}</div>
-                  <div className="song-artist">
-                    <span>{s.artist}</span>
-                    {s.year && <span className="yr">{s.year}</span>}
-                  </div>
-                </div>
-                <div className="song-tag">{primaryTag}</div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="full-set-cta">
-          <div>
-            <b>Don't see your favorite?</b>
-            <span>We take requests — most of the time.</span>
-          </div>
-          <button className="btn primary" onClick={()=>{
-            const el = document.getElementById('request');
-            if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
-          }}>Request a Song <Arrow/></button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ─── SHOWS ─────────────────────────────────────────────────────────────────
 function Shows(){
   const shows = useShows();
@@ -556,133 +452,6 @@ function Book({ onJump }){
   );
 }
 
-// ─── QUOTES ────────────────────────────────────────────────────────────────
-function Quotes(){
-  return (
-    <section id="quotes" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-num">§ 04 — On Record</div>
-            <h2 className="section-title">What people<br/><em>actually say.</em></h2>
-          </div>
-          <p className="section-desc">
-            Receipts from venues, brides, grooms, and the occasional stranger on the dance floor.
-          </p>
-        </div>
-        <div className="quotes">
-          {QUOTES.map((q,i)=>(
-            <div key={i} className="quote">
-              <div className="quote-mark">"</div>
-              <p>{q.text}</p>
-              <div className="quote-meta">
-                <b>{q.who}</b>
-                {q.where}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── REQUEST ───────────────────────────────────────────────────────────────
-function Request(){
-  const [form, setForm]    = useState({ name:"", artist:"", song:"" });
-  const [submitted, setSub]= useState(false);
-  const [recent, setRecent]= useState(SEED_REQUESTS);
-  const [highlightIdx, setHi] = useState(null);
-
-  const change = (k) => (e) => setForm(f => ({...f, [k]: e.target.value}));
-
-  const submit = (e) => {
-    e.preventDefault();
-    if(!form.name || !form.artist || !form.song) return;
-    const entry = { ...form, t: "just now" };
-    setRecent(r => [entry, ...r].slice(0, 8));
-    setHi(0);
-    setSub(true);
-  };
-
-  const reset = () => {
-    setSub(false);
-    setForm({ name:"", artist:"", song:"" });
-    setTimeout(()=>setHi(null), 800);
-  };
-
-  return (
-    <section id="request" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-num">§ 05 — Audience Booth</div>
-            <h2 className="section-title">Request<br/>a <em>song.</em></h2>
-          </div>
-          <p className="section-desc">
-            Drop a song and we'll add it to the list for the next show. If it's in our wheelhouse (90s/00s alt &
-            pop-punk), we'll learn it. If not, we'll fake it convincingly.
-          </p>
-        </div>
-
-        <div className="request-grid">
-          <div>
-            {!submitted ? (
-              <form className="request-form" onSubmit={submit}>
-                <div className="field">
-                  <label>Your Name</label>
-                  <input value={form.name}   onChange={change('name')}   placeholder="Maddie" />
-                </div>
-                <div className="field-row">
-                  <div className="field">
-                    <label>Artist</label>
-                    <input value={form.artist} onChange={change('artist')} placeholder="Jimmy Eat World" />
-                  </div>
-                  <div className="field">
-                    <label>Song</label>
-                    <input value={form.song}   onChange={change('song')}   placeholder="Sweetness" />
-                  </div>
-                </div>
-                <div className="submit-row">
-                  <button className="btn primary" type="submit">Send Request <Arrow/></button>
-                  <span className="submit-note">No bagpipes. No “Wonderwall.” Probably no Nickelback.</span>
-                </div>
-              </form>
-            ) : (
-              <div className="success">
-                <div className="success-title">Got it. ✦</div>
-                <div className="success-body">
-                  Thanks, <b>{form.name}</b> — "{form.song}" by {form.artist} is on the list.
-                  Come catch it live.
-                </div>
-                <button onClick={reset}>Send Another</button>
-              </div>
-            )}
-          </div>
-
-          <div className="request-feed">
-            <div className="feed-head">
-              <h4>Recent Requests</h4>
-              <span className="live-dot">Live</span>
-            </div>
-            <div className="feed">
-              {recent.map((r,i)=>(
-                <div key={i + r.song + r.t} className={"feed-row" + (i===highlightIdx ? " new" : "")}>
-                  <div className="feed-num">{String(i+1).padStart(2,'0')}</div>
-                  <div className="feed-song">
-                    "{r.song}" <span className="by">— {r.artist}</span>
-                  </div>
-                  <div className="feed-meta">{r.t} · {r.name}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ─── SUGGEST A SONG (Firebase-backed voting wall) ─────────────────────
 // Wall songs now in the set. Marked here because the wall's "added" flag is locked in the database.
 const IN_SET = ['all-the-small-things-blink-182', 'bitch-meredith-brooks'];
@@ -834,59 +603,6 @@ function SuggestSong(){
             {added.includes('already') ? added : `“${added}” added. We’ll check it out.`}
           </div>
         )}
-      </div>
-    </section>
-  );
-}
-
-// ─── WATCH ─────────────────────────────────────────────────────────────────
-const VIDEOS = [
-  { ttl: "1985 — Live at Sunset", meta: "MAR 2026 · COVER", big: true },
-  { ttl: "Dammit",                meta: "BLINK-182" },
-  { ttl: "Sk8r Boi",              meta: "AVRIL LAVIGNE" },
-  { ttl: "Zombie",                meta: "THE CRANBERRIES" },
-  { ttl: "Soundcheck Chaos",      meta: "BTS · 90s" },
-  { ttl: "Boys of Summer",        meta: "THE ATARIS · ENCORE" },
-];
-
-function Watch(){
-  return (
-    <section id="watch" className="section">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <div className="section-num">§ 06 — Watch</div>
-            <h2 className="section-title">See us<br/><em>live.</em></h2>
-          </div>
-          <p className="section-desc">
-            Clips from recent shows. Subscribe on YouTube — we drop new sets after every run.
-          </p>
-        </div>
-
-        <div className="watch-grid">
-          {VIDEOS.map((v,i)=>(
-            <a key={i} className={"video" + (v.big ? " video-big" : "")}
-               href="https://youtube.com/@endersbandnw" target="_blank" rel="noopener"
-               style={v.big ? {gridRow:'span 2', gridColumn:'span 1'} : null}>
-              <div className="ph-stripes"></div>
-              <div className="play"><Play/></div>
-              <div>
-                <div className="ttl">{v.ttl}</div>
-                <div className="meta">{v.meta}</div>
-              </div>
-            </a>
-          ))}
-        </div>
-
-        <div className="watch-cta">
-          <div className="lhs">
-            <b>@endersbandnw on YouTube</b>
-            <span>Full sets · New clips monthly</span>
-          </div>
-          <a className="btn primary" href="https://youtube.com/@endersbandnw" target="_blank" rel="noopener">
-            Subscribe <Arrow/>
-          </a>
-        </div>
       </div>
     </section>
   );
