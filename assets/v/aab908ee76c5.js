@@ -147,7 +147,7 @@ function isPastShow(s){
 
 // ─── PRICING ────────────────────────────────────────────────────────
 const PRICING = [
-  { kind:"Private Party",   amount:"$1.8K",  detail:"Birthdays, divorce parties, backyard chaos.",     featured:false },
+  { kind:"Private Party",   amount:"$1.8K",  detail:"Birthdays, backyard chaos.",     featured:false },
   { kind:"Wedding",         amount:"$3.2K",  detail:"Ceremony + cocktail + reception. Floor killers guaranteed.", featured:true },
   { kind:"Corporate / Brand", amount:"$2.4K", detail:"Clean set available (no Dammit). 1-hr or 2-hr.", featured:false },
 ];
@@ -557,7 +557,7 @@ function Book(){
             <h2 className="section-title"><span className="hl">Hire</span> the band.<br/><span className="pink">Throw</span> a better party.</h2>
           </div>
           <p className="section-desc">
-            Backyards, BBQs, block parties, breweries, weddings, rooftops, one divorce party — <b>we'll play anywhere.</b>{' '}
+            Backyards, BBQs, block parties, breweries, weddings, rooftops — <b>we'll play anywhere.</b>{' '}
             Tell us about your event — date, time, the songs you want to hear, and your budget — and we'll come back in 48 hours.
           </p>
         </div>

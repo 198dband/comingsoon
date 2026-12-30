@@ -113,7 +113,7 @@ const SUGGEST_SEED = [
 ];
 
 const BOOKING_TYPES = [
-  { icon:"01", h:"Private Party",      p:"Birthdays, divorce parties, backyard chaos. If 2003 was a great year for you, we're the call.", price:"From $1,800 / event" },
+  { icon:"01", h:"Private Party",      p:"Birthdays, backyard chaos. If 2003 was a great year for you, we're the call.", price:"From $1,800 / event" },
   { icon:"02", h:"Wedding",            p:"Ceremony + cocktail + reception. Floor killers guaranteed — dance-floor pop-punk for the friends, slow burners for the parents.", price:"From $3,200 / event", featured: true },
   { icon:"03", h:"Corporate / Brand",  p:"Clean set available (no Dammit). 1-hr or 2-hr. Happy hours, holiday parties, brand activations.", price:"From $2,400 / event" },
 ];
@@ -371,7 +371,7 @@ function Book({ onJump }){
             <h2 className="section-title">Hire the band.<br/><em>Throw a better party.</em></h2>
           </div>
           <p className="section-desc">
-            Backyards, BBQs, block parties, breweries, weddings, rooftops, one divorce party — <b>we'll play anywhere.</b> We bring our own
+            Backyards, BBQs, block parties, breweries, weddings, rooftops — <b>we'll play anywhere.</b> We bring our own
             gear, our own energy, and the songs people actually want to dance to.
           </p>
         </div>
@@ -379,7 +379,6 @@ function Book({ onJump }){
         <div className="booking-grid">
           {BOOKING_TYPES.map((g,i) => (
             <div key={i} className={"gig" + (g.featured ? " featured" : "")}>
-              {g.featured && <div className="gig-badge">Most Booked</div>}
               <div className="gig-icon">{g.icon}</div>
               <h3>{g.h}</h3>
               <p>{g.p}</p>
