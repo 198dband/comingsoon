@@ -150,12 +150,15 @@
     });
   }
 
+  // In the set, but the database flag is locked; keep in step with IN_SET in the site bundles.
+  var IN_SET = ['all-the-small-things-blink-182', 'bitch-meredith-brooks'];
+
   function render(wall, baseline){
     var bySong = baseline ? baseline.bySong : {};
 
     var songs = Object.keys(wall).map(function(id){
       var s = wall[id] || {};
-      return { id: id, song: s.song, artist: s.artist, votes: s.votes || 0, visible: s.visible !== false, added: !!s.added };
+      return { id: id, song: s.song, artist: s.artist, votes: s.votes || 0, visible: s.visible !== false, added: !!s.added || IN_SET.indexOf(id) !== -1 };
     }).filter(function(s){ return s.song && s.visible && !s.added; }); // "added" songs are already in the setlist, not part of voting
 
     var pending = Object.keys(wall).map(function(id){

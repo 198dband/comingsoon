@@ -10,7 +10,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 
 // ─── DATA ──────────────────────────────────────────────────────────────────
 
-// The real setlist — 16 songs.
+// The real setlist — 18 songs.
 const SETLIST = [
   { title: "The Middle",         artist: "Jimmy Eat World",          year: 2001, tags: ["anthem","pop-punk"] },
   { title: "Sk8r Boi",           artist: "Avril Lavigne",            year: 2002, tags: ["pop-punk","anthem"] },
@@ -28,6 +28,8 @@ const SETLIST = [
   { title: "Kiss Me",            artist: "Sixpence None the Richer", year: 1997, tags: ["slow-burn","anthem"] },
   { title: "1985",               artist: "Bowling for Soup",         year: 2004, tags: ["pop-punk","anthem"] },
   { title: "Boys of Summer",     artist: "The Ataris / Don Henley",  year: 2003, tags: ["anthem","slow-burn"] },
+  { title: "All the Small Things", artist: "Blink-182",              year: 1999, tags: ["pop-punk","anthem"] },
+  { title: "Bitch",              artist: "Meredith Brooks",          year: 1997, tags: ["anthem","one-hit"] },
 ];
 
 const FILTERS = [
@@ -117,7 +119,8 @@ const SEED_REQUESTS = [
 ];
 
 const SUGGEST_SEED = [
-  { song:"All the Small Things",  artist:"Blink-182",            by:"@maddie",    votes:47 },
+  { song:"All the Small Things",  artist:"Blink-182",            by:"@maddie",    votes:47, added:true },
+  { song:"Bitch", artist:"Meredith Brooks", by:"@TheEnders", votes:6, added:true },
   { song:"Everlong",              artist:"Foo Fighters",         by:"@everyone",  votes:38 },
   { song:"Iris",                  artist:"Goo Goo Dolls",        by:"@priya_p",   votes:29 },
   { song:"One Headlight",         artist:"The Wallflowers",      by:"@dj_jordan", votes:26 },
@@ -297,6 +300,8 @@ const TICKER = [
   ["OPEN ROAD SONG",    "EVE 6"],
   ["BOUND FOR THE FLOOR","LOCAL H"],
   ["FEEL THE PAIN",     "DINOSAUR JR."],
+  ["ALL THE SMALL THINGS", "BLINK-182"],
+  ["BITCH",             "MEREDITH BROOKS"],
 ];
 
 function Marquee({ enabled }){
@@ -679,6 +684,14 @@ function Request(){
 }
 
 // ─── SUGGEST A SONG (Firebase-backed voting wall) ─────────────────────
+// Wall songs now in the set. Marked here because the wall's "added" flag is locked in the database.
+const IN_SET = ['all-the-small-things-blink-182', 'bitch-meredith-brooks'];
+function markInSet(map){
+  const m = {...map};
+  IN_SET.forEach(id => { if(m[id]) m[id] = {...m[id], added:true}; });
+  return m;
+}
+
 function wallSeedMap(){
   const m = {};
   SUGGEST_SEED.forEach((it,i)=>{ const id = wallSlug(it.song+'--'+it.artist); m[id] = { song:it.song, artist:it.artist, by:it.by||'@TheEnders', submittedBy:it.submittedBy||it.by||'@TheEnders', anonymous:it.anonymous||false, votes:it.votes||0, added:it.added||false, visible:it.visible!==false, order:i }; });
@@ -697,7 +710,7 @@ function SuggestSong(){
     if(!db) return;
     const ref = db.ref(WALL_DB_PATH);
     
-    const cb = ref.on('value', s=> setData(s.val()||wallSeedMap()), ()=>{});
+    const cb = ref.on('value', s=> setData(markInSet(s.val()||wallSeedMap())), ()=>{});
     return () => ref.off('value', cb);
   }, []);
 

@@ -7,7 +7,7 @@
   var MY_TAPE_KEY = '198d_my_mixtape';
   var SLOTS_PER_SIDE = 6;
 
-  // The real setlist — kept in sync by hand with the "16 songs" in the main bundles.
+  // The real setlist — kept in sync by hand with the "18 songs" in the main bundles.
   var CATALOG_SETLIST = [
     { title:"The Middle", artist:"Jimmy Eat World" },
     { title:"Sk8r Boi", artist:"Avril Lavigne" },
@@ -25,6 +25,8 @@
     { title:"Kiss Me", artist:"Sixpence None the Richer" },
     { title:"1985", artist:"Bowling for Soup" },
     { title:"Boys of Summer", artist:"The Ataris / Don Henley" },
+    { title:"All the Small Things", artist:"Blink-182" },
+    { title:"Bitch", artist:"Meredith Brooks" },
   ];
 
   var state = {

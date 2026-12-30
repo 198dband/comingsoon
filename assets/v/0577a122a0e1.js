@@ -10,6 +10,7 @@ const BUCKETS = [
       { t:"Brain Stew",        a:"Green Day",                y:1995 },
       { t:"Open Road Song",    a:"Eve 6",                    y:1998 },
       { t:"Memory",            a:"Sugarcult",                y:2004 },
+      { t:"All the Small Things", a:"Blink-182",             y:1999 },
     ]
   },
   {
@@ -28,6 +29,7 @@ const BUCKETS = [
       { t:"The Middle",        a:"Jimmy Eat World",          y:2001 },
       { t:"Semi-Charmed Life", a:"Third Eye Blind",          y:1997 },
       { t:"What's Up?",        a:"4 Non Blondes",            y:1992 },
+      { t:"Bitch",             a:"Meredith Brooks",          y:1997 },
     ]
   },
   {
@@ -43,7 +45,8 @@ const ALL_SONGS = BUCKETS.flatMap(b => b.songs);
 
 // ─── VOTING WALL SEED ───────────────────────────────────────────────
 const WALL_SEED = [
-  { song:"All the Small Things",   artist:"Blink-182",              by:"@maddie",    votes: 47 },
+  { song:"All the Small Things",   artist:"Blink-182",              by:"@maddie",    votes: 47, added:true },
+  { song:"Bitch", artist:"Meredith Brooks", by:"@TheEnders", votes:6, added:true },
   { song:"Everlong",               artist:"Foo Fighters",           by:"@everyone",  votes: 38 },
   { song:"Iris",                   artist:"Goo Goo Dolls",          by:"@priya_p",   votes: 29 },
   { song:"One Headlight",          artist:"The Wallflowers",        by:"@dj_jordan", votes: 26 },
@@ -473,6 +476,14 @@ function FloatVote(){
     </button>
   );
 }
+// Wall songs now in the set. Marked here because the wall's "added" flag is locked in the database.
+const IN_SET = ['all-the-small-things-blink-182', 'bitch-meredith-brooks'];
+function markInSet(map){
+  const m = {...map};
+  IN_SET.forEach(id => { if(m[id]) m[id] = {...m[id], added:true}; });
+  return m;
+}
+
 function wallSeedMap(){
   const m = {};
   WALL_SEED.forEach((it,i)=>{ const id = wallSlug(it.song+'--'+it.artist); m[id] = { song:it.song, artist:it.artist, by:it.by||'@TheEnders', submittedBy:it.submittedBy||it.by||'@TheEnders', anonymous:it.anonymous||false, votes:it.votes||0, added:it.added||false, visible:it.visible!==false, order:i }; });
@@ -491,7 +502,7 @@ function VotingWall(){
     if(!db) return;
     const ref = db.ref(WALL_DB_PATH);
     
-    const cb = ref.on('value', s=> setData(s.val()||wallSeedMap()), ()=>{});
+    const cb = ref.on('value', s=> setData(markInSet(s.val()||wallSeedMap())), ()=>{});
     return () => ref.off('value', cb);
   }, []);
 
