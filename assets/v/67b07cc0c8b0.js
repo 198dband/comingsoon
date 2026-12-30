@@ -113,9 +113,10 @@ const SUGGEST_SEED = [
 ];
 
 const BOOKING_TYPES = [
-  { icon:"01", h:"Private Party",      p:"Birthdays, backyard chaos. If 2003 was a great year for you, we're the call.", price:"From $1,800 / event" },
-  { icon:"02", h:"Wedding",            p:"Ceremony + cocktail + reception. Floor killers guaranteed — dance-floor pop-punk for the friends, slow burners for the parents.", price:"From $3,200 / event", featured: true },
-  { icon:"03", h:"Corporate / Brand",  p:"Clean set available (no Dammit). 1-hr or 2-hr. Happy hours, holiday parties, brand activations.", price:"From $2,400 / event" },
+  { icon:"01", h:"Bars & Breweries",   p:"Taprooms, bottle shops and block parties. A full set of '90s alt-rock the whole room knows.", price:"" },
+  { icon:"02", h:"Private Party",      p:"Birthdays, backyards, block parties. If you kept a CD binder in your car, we're your band.", price:"From $1,800 / event" },
+  { icon:"03", h:"Wedding",            p:"Reception sets. Kiss Me for the slow one, then The Middle, Semi-Charmed Life and 1985 to fill the floor.", price:"From $3,200 / event", featured: true },
+  { icon:"04", h:"Corporate / Brand",  p:"Clean set available (no Dammit, no Bitch). About an hour of music for happy hours and holiday parties.", price:"From $2,400 / event" },
 ];
 
 const PALETTES = [
@@ -191,25 +192,22 @@ function Hero({ onJump, marqueeOn }){
           <div className="hero-text">
             <span className="hero-kicker">
               <span className="bar"></span>
-              Alternative Nostalgia
+              Seattle Alt-Rock Cover Band
             </span>
 
             <h1 className="hero-headline">
-              The pop-punk prom <em>you never went to.</em>
+              '90s <span style={{whiteSpace:'nowrap'}}>alt-rock</span> radio. <em>Live and loud.</em>
             </h1>
 
             <p className="hero-sub">
-              All the songs from your old iPod Mini — louder. Pop-punk, alt-rock, and one-hit wonders,
-              <b> played the way you remember them.</b> (The name? The tail end of the '90s and the early 2000s, the last great stretch of radio, CDs and iPod Minis.)
+              The Cranberries, Third Eye Blind, Everclear, Green Day, Blink-182, Jimmy Eat World.
+              <b> Songs from '92 to '04 that the whole room knows the words to.</b> (Why The Enders? We play the end of the '90s and the first years after.)
             </p>
 
             <div className="hero-stickers">
-              <span className="sticker"><span className="ast">✦</span>The Hits Your Mom Hated</span>
-              <span className="sticker"><span className="ast">✦</span>Your iPod Mini, Louder</span>
+              <span className="sticker"><span className="ast">✦</span>'92 to '04</span>
               <span className="sticker"><span className="ast">✦</span>All Chorus. No Skip.</span>
               <span className="sticker"><span className="ast">✦</span>Where the '90s End</span>
-              <span className="sticker"><span className="ast">✦</span>Tuned to 2003</span>
-              <span className="sticker"><span className="ast">✦</span>Karaoke With a Drummer</span>
             </div>
 
             <div className="hero-actions">
@@ -413,7 +411,7 @@ function Book({ onJump }){
             <div className="field-row">
               <div className="field">
                 <label>Event Type</label>
-                <input value={form.kind} onChange={set('kind')} placeholder="Wedding / Private Party / Corporate" />
+                <input value={form.kind} onChange={set('kind')} placeholder="Bar / Wedding / Private Party / Corporate" />
               </div>
               <div className="field">
                 <label>Budget</label>
@@ -674,6 +672,9 @@ function Footer(){
         <div className="footer-bottom">
           <span>© 2026 The Enders · Seattle, WA · Alternative nostalgia, played loud</span>
           <span>✦ ✦ ✦</span>
+        </div>
+        <div style={{textAlign:'center', fontSize:13, marginTop:14, opacity:.65}}>
+          The Enders run on <a href="https://greenroomgigs.com/" target="_blank" rel="noopener" style={{color:'inherit', textDecoration:'underline'}}>GreenRoom</a>: setlists, gigs and band business in one place.
         </div>
       </div>
     </footer>
