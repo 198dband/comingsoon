@@ -147,10 +147,9 @@ function isPastShow(s){
 
 // ─── PRICING ────────────────────────────────────────────────────────
 const PRICING = [
-  { kind:"Bars & Breweries", amount:"",      detail:"Taprooms, bottle shops and block parties. A full set of '90s alt-rock.", featured:false },
-  { kind:"Private Party",   amount:"$1.8K",  detail:"Birthdays, backyards, block parties.",     featured:false },
-  { kind:"Wedding",         amount:"$3.2K",  detail:"Reception sets. Kiss Me for the slow one, then The Middle and 1985 to fill the floor.", featured:true },
-  { kind:"Corporate / Brand", amount:"$2.4K", detail:"Clean set available (no Dammit, no Bitch). About an hour of music.", featured:false },
+  { kind:"Private Party",   amount:"$1.8K",  detail:"Birthdays, backyard chaos.",     featured:false },
+  { kind:"Wedding",         amount:"$3.2K",  detail:"Ceremony + cocktail + reception. Floor killers guaranteed.", featured:true },
+  { kind:"Corporate / Brand", amount:"$2.4K", detail:"Clean set available (no Dammit). 1-hr or 2-hr.", featured:false },
 ];
 
 function TopBar({ go }){
@@ -233,15 +232,17 @@ function Hero({ go }){
           <div className="hero-grid">
             <div>
               <h1 className="hero-headline">
-                <span className="hl">’90s alt-rock</span><br/>
-                <span className="hl">radio.</span><br/>
-                <span className="pink">Live</span> <span className="blue">and loud.</span>
+                The<br/>
+                <span className="hl">pop-punk</span><br/>
+                <span className="hl">prom</span><br/>
+                <span className="pink">you never</span> <span className="blue">went to.</span>
               </h1>
               <p className="hero-sub">
-                The Cranberries, Third Eye Blind, Everclear, Green Day, Blink-182, Jimmy Eat World.
-                Songs from '92 to '04 that the whole room knows the words to.
-                <b> We bring the band, you bring the chorus.</b> (Why The Enders? We play the
-                end of the '90s and the first years after.)
+                All the songs from your old iPod Mini — <b>louder.</b> Pop-punk, alt-rock,
+                and one-hit wonders, played the way you remember them. Seattle cover band
+                dealing in pure alternative nostalgia —
+                <b> we bring the band, you bring the chorus.</b> (The name? The end of the '90s
+                and the early 2000s, the last great stretch of radio, CDs and iPod Minis.)
               </p>
             </div>
 
@@ -272,7 +273,7 @@ function Hero({ go }){
               <span className="funnel-icon">♪</span>
               <span className="funnel-text">
                 <b>Book Us</b>
-                <span>Bars · weddings · private</span>
+                <span>Weddings · private · corporate</span>
               </span>
               <span className="funnel-arrow">→</span>
             </button>
@@ -595,7 +596,6 @@ function Book(){
                   <label>
                     <span>Event Type</span>
                     <select value={form.kind} onChange={(e)=>setForm(f=>({...f,kind:e.target.value}))}>
-                      <option>Bar / Brewery</option>
                       <option>Wedding</option>
                       <option>Private Party</option>
                       <option>Corporate / Brand</option>
@@ -708,9 +708,6 @@ function Footer(){
         <div className="footer-bottom">
           <span>© 2026 The Enders · Seattle · Alternative nostalgia on cassette</span>
           <span>Made on a trapper keeper</span>
-        </div>
-        <div style={{textAlign:'center', fontSize:13, marginTop:14, opacity:.65}}>
-          The Enders run on <a href="https://greenroomgigs.com/" target="_blank" rel="noopener" style={{color:'inherit', textDecoration:'underline'}}>GreenRoom</a>: setlists, gigs and band business in one place.
         </div>
       </div>
     </footer>
